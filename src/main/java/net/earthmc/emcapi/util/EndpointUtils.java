@@ -12,6 +12,7 @@ import com.palmergames.bukkit.towny.object.Resident;
 import com.palmergames.bukkit.towny.object.TownyPermission;
 import com.palmergames.bukkit.towny.object.Government;
 import com.palmergames.bukkit.towny.object.economy.BankTransaction;
+import com.palmergames.bukkit.towny.object.Town;
 import io.javalin.http.Context;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import kotlin.Pair;
@@ -202,6 +203,8 @@ public class EndpointUtils {
 
         jsonObject.addProperty("stock", stock);
         jsonObject.add("location", formatLocation(shop.getLocation()));
+        Town town = TownyAPI.getInstance().getTown(shop.getLocation());
+        jsonObject.add("town", getNameAndIdObject(town));
 
         return jsonObject;
     }

@@ -33,8 +33,10 @@ public class ShopSSEListener extends AbstractSSEListener {
         boolean isSelling = shop.isSelling();
         String purchaser = getPlayerName(event.getPurchaser());
         JsonObject saleMessage = new JsonObject();
-        saleMessage.add("shop", EndpointUtils.getShopObject(shop));
+        JsonObject shopObject = EndpointUtils.getShopObject(shop);
+        saleMessage.add("shop", shopObject);
         saleMessage.addProperty("amount", event.getAmount());
+        saleMessage.add("town", shopObject.get("town"));
         if (isSelling) {
             saleMessage.addProperty("buyer", purchaser);
             sse.sendEvent("ShopSoldItem", saleMessage, owner);

@@ -25,6 +25,8 @@ Clients must specify which events to listen to by specifying a `?listen=` query 
 Example: `https://api.earthmc.net/v4/events?listen=NewDay,TownDeleted,NationRenamed`. This would make it so only these events are sent to the client.
 
 Most Town events include a `town` field with the name & UUID of the town. The same applies to nations with a `nation` field.
+Shop objects include a `town` field with the town's name and UUID.
+`ShopSoldItem` and `ShopBoughtItem` also include this field at the top level.
 ### Authorized player events
 Some events are only sent to the relevant player. These are:
 - TownJoinedNation, TownLeftNation, NationTransactionEvent - Sent to the leader of the nation and Chancellor(s); transaction event is also sent to Treasurer(s)
