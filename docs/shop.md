@@ -13,7 +13,8 @@ Each shop object has the following properties:
 - `amount` - The amount of items in one transaction
 - `type` - Whether it is selling or buying items
 - `stock` - The remaining stock if it's a selling shop, otherwise the remaining space in the buying shop
-- `town` - The name of the town where the shop is located.
+- `town` - The name and UUID of the town where the shop is located, generrally not `null`
+- `location` - The {x,y,z} coordinates of the shop.
 
 The JSON element returned carries a dictionary of numbers (counter/shop id) and their respective shop objects.
 The counter begins at 1.
@@ -38,7 +39,16 @@ Example **POST** response
       "amount": 4,
       "type": "selling",
       "stock": 5,
-      "town": "Cascavel"
+      "town": {
+        "name": "Cascavel",
+        "uuid": "09cd3f56-b509-4995-9617-0d57cbfeff3b"
+      },
+      "location": {
+        "world": "minecraft:overworld",
+        "x": -19155,
+        "y": 70,
+        "z": 17380
+      }
     }
   }
 ]

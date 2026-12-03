@@ -204,11 +204,7 @@ public class EndpointUtils {
         jsonObject.addProperty("stock", stock);
         jsonObject.add("location", formatLocation(shop.getLocation()));
         Town town = TownyAPI.getInstance().getTown(shop.getLocation());
-        if (town != null) {
-            jsonObject.addProperty("town", town.getName());
-        } else {
-            jsonObject.addProperty("town", (String) null);
-        }
+        jsonObject.add("town", getNameAndIdObject(town));
 
         return jsonObject;
     }

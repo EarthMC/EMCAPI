@@ -9,7 +9,6 @@ import com.ghostchu.quickshop.api.shop.Shop;
 import com.google.gson.JsonObject;
 import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Resident;
-import com.palmergames.bukkit.towny.object.Town;
 import net.earthmc.emcapi.sse.SSEManager;
 import net.earthmc.emcapi.util.EndpointUtils;
 import org.bukkit.event.EventHandler;
@@ -33,12 +32,11 @@ public class ShopSSEListener extends AbstractSSEListener {
 
         boolean isSelling = shop.isSelling();
         String purchaser = getPlayerName(event.getPurchaser());
-        Town town = TownyAPI.getInstance().getTown(shop.getLocation());
         JsonObject saleMessage = new JsonObject();
-        saleMessage.add("shop", EndpointUtils.getShopObject(shop));
+        JsonObject shopObject = EndpointUtils.getShopObject(shop);
+        saleMessage.add("shop", shopObject);
         saleMessage.addProperty("amount", event.getAmount());
-        if (town != null)
-            saleMessage.addProperty("town", town.getName());
+        saleMessage.add("town", shopObject.get("town"));
         if (isSelling) {
             saleMessage.addProperty("buyer", purchaser);
             sse.sendEvent("ShopSoldItem", saleMessage, owner);
