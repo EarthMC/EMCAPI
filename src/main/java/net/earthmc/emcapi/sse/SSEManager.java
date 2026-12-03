@@ -27,6 +27,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 @OpenApi(
@@ -175,8 +177,28 @@ public class SSEManager {
     }
 
     public void shutdown() {
+        final ExecutorService shutdownExecutor = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("EMCAPI SSE Shutdown Thread").daemon().factory());
+
+        shutdownExecutor.execute(() -> {
+            for (final ClientData data : CLIENTS.values()) {
+                try {
+                    data.client.sendEvent("close", msg("EarthMC API shutting down."));
+                } catch (Exception ignored) {}
+            }
+        });
+
+        try {
+            shutdownExecutor.shutdown();
+            if (!shutdownExecutor.awaitTermination(3L, TimeUnit.SECONDS)) {
+                plugin.getSLF4JLogger().warn("Timed out waiting for SSE clients to shut down");
+            }
+        } catch (InterruptedException ignored) {
+            // continue shutting down
+        } finally {
+            shutdownExecutor.shutdownNow();
+        }
+
         for (ClientData data : CLIENTS.values()) {
-            data.client.sendEvent("close", msg("EarthMC API shutting down."));
             data.client.close();
         }
 
