@@ -33,7 +33,7 @@ import java.util.List;
                     from = ContentTypes.Online.class,
                     mimeType = ContentType.JSON,
                     example = """
-                        {"count":720,"players":[{"name":"Czipsu35","uuid":"12a19eee-6539-4634-89bc-4398ab8de870"}]}
+                        {"max":800,"count":720,"players":[{"name":"Czipsu35","uuid":"12a19eee-6539-4634-89bc-4398ab8de870"}]}
                         """
                 )
             }
