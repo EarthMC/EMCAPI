@@ -82,7 +82,10 @@ public class TownMapEndpoint extends MapGetEndpoint {
         json.add("residents", formatResidents(activeResidents));
         json.add("inactiveResidents", formatResidents(inactiveResidents));
 
-        json.add("councillors", formatResidents(town.getRank("Councillor")));
+        final List<Resident> councillors = town.getRank("Councillor");
+        if (!councillors.isEmpty()) {
+            json.add("councillors", formatResidents(councillors));
+        }
 
         JsonObject stats = new JsonObject();
         stats.addProperty("founded", town.getRegistered());
