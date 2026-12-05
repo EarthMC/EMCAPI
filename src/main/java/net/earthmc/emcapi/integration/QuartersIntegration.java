@@ -23,7 +23,7 @@ public class QuartersIntegration extends Integration {
     }
 
     private JsonArray formatQuartersArray(final Collection<Quarter> quarters) {
-        final JsonArray array = new JsonArray();
+        final JsonArray array = new JsonArray(quarters.size());
 
         for (final Quarter quarter : quarters) {
             final JsonObject object = new JsonObject();

@@ -102,7 +102,7 @@ public class TownMapEndpoint extends MapGetEndpoint {
     }
 
     private JsonArray formatResidents(Collection<Resident> residents) {
-        JsonArray array = new JsonArray();
+        JsonArray array = new JsonArray(residents.size());
         for (Resident resident : residents) {
             array.add(resident.getName());
         }

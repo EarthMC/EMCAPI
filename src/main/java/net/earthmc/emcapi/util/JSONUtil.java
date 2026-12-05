@@ -9,6 +9,8 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.javalin.http.BadRequestResponse;
 
+import java.util.Collection;
+
 public class JSONUtil {
     public static final Gson GSON = new Gson();
 
@@ -67,8 +69,8 @@ public class JSONUtil {
         return element.getAsJsonObject();
     }
 
-    public static JsonArray toJsonArray(final Iterable<?> collection) {
-        final JsonArray array = new JsonArray();
+    public static JsonArray toJsonArray(final Collection<?> collection) {
+        final JsonArray array = new JsonArray(collection.size());
 
         for (final Object element : collection) {
             switch (element) {
