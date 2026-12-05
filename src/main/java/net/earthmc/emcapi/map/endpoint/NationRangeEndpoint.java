@@ -41,11 +41,12 @@ public class NationRangeEndpoint extends MapGetEndpoint {
 
             final TownBlock homeBlock = town.getHomeBlockOrNull();
             if (homeBlock != null) {
-                final JsonObject homeObject = new JsonObject();
+                final JsonArray homeArray = new JsonArray(2);
 
-                homeObject.addProperty("x", homeBlock.getX());
-                homeObject.addProperty("z", homeBlock.getZ());
-                townObject.add("home", homeObject);
+                homeArray.add(homeBlock.getX());
+                homeArray.add(homeBlock.getZ());
+
+                townObject.add("home", homeArray);
             } else {
                 townObject.add("home", null);
             }
