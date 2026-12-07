@@ -114,7 +114,7 @@ public class QuartersEndpoint extends PostEndpoint<Quarter> {
         statsObject.addProperty("particleSize", quarter.getParticleSize());
         quarterObject.add("stats", statsObject);
 
-        JsonArray colourArray = new JsonArray();
+        JsonArray colourArray = new JsonArray(4);
         Color colour = quarter.getColour();
         colourArray.add(colour.getRed());
         colourArray.add(colour.getGreen());
@@ -124,7 +124,7 @@ public class QuartersEndpoint extends PostEndpoint<Quarter> {
 
         quarterObject.add("trusted", EndpointUtils.getResidentArray(quarter.getTrustedResidents()));
 
-        JsonArray cuboidsArray = new JsonArray();
+        JsonArray cuboidsArray = new JsonArray(quarter.getCuboids().size());
         for (Cuboid cuboid : quarter.getCuboids()) {
             JsonObject cuboidObject = getCuboidObject(cuboid);
 
@@ -138,13 +138,13 @@ public class QuartersEndpoint extends PostEndpoint<Quarter> {
     private static JsonObject getCuboidObject(Cuboid cuboid) {
         JsonObject cuboidObject = new JsonObject();
 
-        JsonArray pos1Array = new JsonArray();
+        JsonArray pos1Array = new JsonArray(3);
         Location pos1 = cuboid.getCornerOne();
         pos1Array.add(pos1.getBlockX());
         pos1Array.add(pos1.getBlockY());
         pos1Array.add(pos1.getBlockZ());
 
-        JsonArray pos2Array = new JsonArray();
+        JsonArray pos2Array = new JsonArray(3);
         Location pos2 = cuboid.getCornerTwo();
         pos2Array.add(pos2.getBlockX());
         pos2Array.add(pos2.getBlockY());

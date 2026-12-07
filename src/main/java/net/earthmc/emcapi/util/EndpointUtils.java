@@ -58,7 +58,7 @@ public class EndpointUtils {
     }
 
     private static JsonArray getPermArray(TownyPermission permissions, TownyPermission.ActionType actionType) {
-        JsonArray jsonArray = new JsonArray();
+        JsonArray jsonArray = new JsonArray(4);
 
         jsonArray.add(permissions.getPerm(TownyPermission.PermLevel.RESIDENT, actionType));
         jsonArray.add(permissions.getPerm(TownyPermission.PermLevel.NATION, actionType));
@@ -112,9 +112,11 @@ public class EndpointUtils {
     }
 
     public static JsonArray getResidentArray(Collection<Resident> residents) {
-        JsonArray jsonArray = new JsonArray();
+        List<Resident> filtered = filterActiveResidents(residents);
 
-        for (Resident resident : filterActiveResidents(residents)) {
+        JsonArray jsonArray = new JsonArray(filtered.size());
+
+        for (Resident resident : filtered) {
             jsonArray.add(getResidentJsonObject(resident));
         }
 
@@ -139,8 +141,8 @@ public class EndpointUtils {
      * @param governments Governments to put into an array
      * @return A new JSON array
      */
-    public static JsonArray getGovernmentArray(Iterable<? extends Government> governments) {
-        JsonArray jsonArray = new JsonArray();
+    public static JsonArray getGovernmentArray(Collection<? extends Government> governments) {
+        JsonArray jsonArray = new JsonArray(governments.size());
 
         for (Government government : governments) {
             if (government == null) {

@@ -154,7 +154,7 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
     }
 
     private JsonArray getRankArray(List<String> ranks) {
-        JsonArray jsonArray = new JsonArray();
+        JsonArray jsonArray = new JsonArray(ranks.size());
 
         for (String rank : ranks) {
             jsonArray.add(rank);

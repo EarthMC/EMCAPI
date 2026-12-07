@@ -154,7 +154,7 @@ public class TownsEndpoint extends PostEndpoint<Town> {
         townObject.add("perms", EndpointUtils.getPermsObject(town.getPermissions()));
 
         JsonObject coordinatesObject = EndpointUtils.getCoordinatesObject(town.getSpawnOrNull());
-        JsonArray homeBlockArray = new JsonArray();
+        JsonArray homeBlockArray = new JsonArray(2);
         TownBlock homeBlock = town.getHomeBlockOrNull();
         homeBlockArray.add(homeBlock == null ? null : homeBlock.getX());
         homeBlockArray.add(homeBlock == null ? null : homeBlock.getZ());
@@ -164,7 +164,7 @@ public class TownsEndpoint extends PostEndpoint<Town> {
         final Map<TownyWorld, Set<JsonArray>> townBlockWorlds = new HashMap<>();
 
         for (TownBlock townBlock : town.getTownBlocks()) {
-            JsonArray townBlockArray = new JsonArray();
+            JsonArray townBlockArray = new JsonArray(2);
             townBlockArray.add(townBlock.getX());
             townBlockArray.add(townBlock.getZ());
 
@@ -189,8 +189,10 @@ public class TownsEndpoint extends PostEndpoint<Town> {
             final JsonObject worldTownBlocks = new JsonObject();
 
             final String worldKey = bukkitWorld.getKey().asString();
-            final JsonArray array = new JsonArray();
-            entry.getValue().forEach(array::add);
+            final Set<JsonArray> townBlocks = entry.getValue();
+
+            final JsonArray array = new JsonArray(townBlocks.size());
+            townBlocks.forEach(array::add);
 
             worldTownBlocks.add("townblocks", array);
 

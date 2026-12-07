@@ -56,10 +56,12 @@ public class MysteryMasterEndpoint extends GetEndpoint {
 
     @Override
     public JsonElement getJsonElement() {
-        JsonArray jsonArray = new JsonArray();
-
         List<MysteryPlayer> players = api.getCurrentTopPlayers();
-        for (int i = 0; i < Math.min(50, players.size()); i++) {
+        final int size = Math.min(50, players.size());
+
+        JsonArray jsonArray = new JsonArray(size);
+
+        for (int i = 0; i < size; i++) {
             MysteryPlayer player = players.get(i);
             JsonObject jsonObject = new JsonObject();
 

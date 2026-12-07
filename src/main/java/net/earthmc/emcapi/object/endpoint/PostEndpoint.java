@@ -40,7 +40,7 @@ public abstract class PostEndpoint<T> {
         if (formatted == null) {
             throw HttpExceptions.NOT_FOUND;
         }
-        JsonArray jsonArray = new JsonArray();
+        JsonArray jsonArray = new JsonArray(1);
         jsonArray.add(formatted);
         return jsonArray.toString();
     }

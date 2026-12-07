@@ -82,7 +82,10 @@ public class TownMapEndpoint extends MapGetEndpoint {
         json.add("residents", formatResidents(activeResidents));
         json.add("inactiveResidents", formatResidents(inactiveResidents));
 
-        json.add("councillors", formatResidents(town.getRank("Councillor")));
+        final List<Resident> councillors = town.getRank("Councillor");
+        if (!councillors.isEmpty()) {
+            json.add("councillors", formatResidents(councillors));
+        }
 
         JsonObject stats = new JsonObject();
         stats.addProperty("founded", town.getRegistered());
@@ -99,7 +102,7 @@ public class TownMapEndpoint extends MapGetEndpoint {
     }
 
     private JsonArray formatResidents(Collection<Resident> residents) {
-        JsonArray array = new JsonArray();
+        JsonArray array = new JsonArray(residents.size());
         for (Resident resident : residents) {
             array.add(resident.getName());
         }
