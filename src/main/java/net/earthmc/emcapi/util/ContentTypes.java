@@ -128,5 +128,5 @@ public class ContentTypes {
 
     public record Shops(@OpenApiName("1") Shop one, @OpenApiName("2") Shop two, @OpenApiName("3") Shop three) {}
     public record Shop(int id, String item, int price, int amount, String type, int stock, BukkitLocation location,
-                       @OpenApiNullable NameUUID town) {}
+                       NameUUID town) {}
 }
