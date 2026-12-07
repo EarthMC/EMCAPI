@@ -13,7 +13,7 @@ Each shop object has the following properties:
 - `amount` - The amount of items in one transaction
 - `type` - Whether it is selling or buying items
 - `stock` - The remaining stock if it's a selling shop, otherwise the remaining space in the buying shop
-- `town` - The name and UUID of the town where the shop is located, generrally not `null`
+- `town` - The name and UUID of the town where the shop is located, generally not `null`
 - `location` - The {x,y,z} coordinates of the shop.
 
 The JSON element returned carries a dictionary of numbers (counter/shop id) and their respective shop objects.
