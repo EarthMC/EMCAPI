@@ -35,8 +35,7 @@ public class ShopSSEListener extends AbstractSSEListener {
         JsonObject saleMessage = new JsonObject();
         JsonObject shopObject = EndpointUtils.getShopObject(shop);
         saleMessage.add("shop", shopObject);
-        saleMessage.addProperty("amount", event.getAmount());
-        saleMessage.add("town", shopObject.get("town"));
+        saleMessage.addProperty("amount", event.getAmount());        
         if (isSelling) {
             saleMessage.addProperty("buyer", purchaser);
             sse.sendEvent("ShopSoldItem", saleMessage, owner);
