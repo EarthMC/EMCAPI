@@ -71,11 +71,15 @@ import java.util.concurrent.ExecutionException;
                             "amount": 4,
                             "type": "selling",
                             "stock": 5,
+                            "town": {
+                                "name": "Cascavel",
+                                "uuid": "e04ec132-ae08-42e0-b512-a7672bb57b1e"
+                            },
                             "location": {
                                 "world": "minecraft:overworld",
                                 "x": 0,
                                 "y": 0,
-                                "z": 0,
+                                "z": 0
                             }
                           }
                         }]
