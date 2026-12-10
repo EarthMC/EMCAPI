@@ -2,10 +2,12 @@ package net.earthmc.emcapi.endpoint.towny;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.TownyEconomyHandler;
 import com.palmergames.bukkit.towny.object.Resident;
+import com.palmergames.bukkit.towny.object.TownyPermission;
 import io.javalin.openapi.ContentType;
 import io.javalin.openapi.HttpMethod;
 import io.javalin.openapi.OpenApi;
@@ -23,6 +25,7 @@ import net.earthmc.emcapi.object.optout.OptOutType;
 import net.earthmc.emcapi.util.EndpointUtils;
 import net.earthmc.emcapi.util.HttpExceptions;
 import net.earthmc.emcapi.util.JSONUtil;
+import net.earthmc.emcapi.util.Make;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -70,6 +73,18 @@ import java.util.regex.Pattern;
 )
 public class PlayersEndpoint extends PostEndpoint<Resident> {
     private static final Pattern DISCORD_ID_PATTERN = Pattern.compile("^\\d{17,19}$");
+    private static final JsonObject EMPTY_STATS = Make.make(() -> {
+        JsonObject json = new JsonObject();
+        json.addProperty("balance", 0);
+        json.addProperty("numFriends", 0);
+        return json;
+    });
+    private static final JsonObject EMPTY_PERMISSION = Make.make(() -> {
+        TownyPermission perms = new TownyPermission();
+        perms.setAll(false);
+        return EndpointUtils.getPermsObject(perms);
+    });
+    private static final JsonArray EMPTY_ARRAY = new JsonArray(0);
     private final DiscordIntegration integration = Integrations.getIntegration("DiscordSRV");
 
     public PlayersEndpoint(final EMCAPI plugin) {
@@ -79,7 +94,7 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
     @Override
     public Resident getObjectOrNull(@NotNull JsonElement element, @Nullable String key) {
         String string = JSONUtil.getJsonElementAsStringOrNull(element);
-        if (string == null) throw HttpExceptions.NOT_A_STRING;;
+        if (string == null) throw HttpExceptions.NOT_A_STRING;
 
         Resident resident = null;
         if (string.length() == 36) {
@@ -96,15 +111,15 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
             }
         }
 
-        if (resident != null && plugin.getOptOut().playerOptedOut(resident.getUUID(), OptOutType.TOWNY_RESIDENT) && !resident.getUUID().equals(KeyManager.getKeyOwner(key))) {
-            return null;
-        }
-
         return resident;
     }
 
     @Override
     public JsonElement getJsonElement(@NotNull Resident resident, @Nullable String key) {
+        if (plugin.getOptOut().playerOptedOut(resident.getUUID(), OptOutType.TOWNY_RESIDENT) && !resident.getUUID().equals(KeyManager.getKeyOwner(key))) {
+            return getOptOutJson(resident);
+        }
+
         JsonObject playerObject = new JsonObject();
 
         playerObject.addProperty("name", resident.getName());
@@ -161,5 +176,49 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
         }
 
         return jsonArray;
+    }
+
+    private JsonElement getOptOutJson(@NotNull Resident resident) {
+        JsonObject json = new JsonObject();
+
+        json.addProperty("name", resident.getName());
+        json.addProperty("uuid", resident.getUUID().toString());
+        json.addProperty("title", resident.getTitle().isEmpty() ? null : resident.getTitle());
+        json.addProperty("surname", resident.getSurname().isEmpty() ? null : resident.getSurname());
+        json.addProperty("formattedName", resident.getFormattedName());
+        json.add("about", JsonNull.INSTANCE);
+
+        json.add("town", EndpointUtils.getNameAndIdObject(resident.getTownOrNull()));
+        json.add("nation", EndpointUtils.getNameAndIdObject(resident.getNationOrNull()));
+
+        JsonObject timestampsObject = new JsonObject();
+        timestampsObject.addProperty("registered", resident.getRegistered());
+        timestampsObject.addProperty("joinedTownAt", resident.hasTown() ? resident.getJoinedTownAt() : null);
+        timestampsObject.add("lastOnline", JsonNull.INSTANCE);
+        json.add("timestamps", timestampsObject);
+
+        JsonObject statusObject = new JsonObject();
+        statusObject.addProperty("isOnline", false);
+        statusObject.addProperty("isNPC", resident.isNPC());
+        statusObject.addProperty("isMayor", resident.isMayor());
+        statusObject.addProperty("isKing", resident.isKing());
+        statusObject.addProperty("hasTown", resident.hasTown());
+        statusObject.addProperty("hasNation", resident.hasNation());
+        json.add("status", statusObject);
+
+        json.add("stats", EMPTY_STATS);
+
+        json.add("perms", EMPTY_PERMISSION);
+
+        JsonObject ranksObject = new JsonObject();
+        ranksObject.add("townRanks", getRankArray(resident.getTownRanks()));
+        ranksObject.add("nationRanks", getRankArray(resident.getNationRanks()));
+        json.add("ranks", ranksObject);
+
+        json.add("friends", EMPTY_ARRAY);
+
+        json.add("discord", JsonNull.INSTANCE);
+
+        return json;
     }
 }
