@@ -192,7 +192,7 @@ public class EndpointUtils {
         final ItemStack item = shop.getItem();
         jsonObject.addProperty("item", item.getType().name());
 
-        item.hasData(DataComponentTypes.CUSTOM_NAME) ? item.getData(DataComponentTypes.CUSTOM_NAME) : null;
+        final Component customName = item.hasData(DataComponentTypes.CUSTOM_NAME) ? item.getData(DataComponentTypes.CUSTOM_NAME): null;
         jsonObject.addProperty("custom_name", customName == null ? null : PlainTextComponentSerializer.plainText().serialize(customName));
 
         item.unsetData(DataComponentTypes.CUSTOM_NAME); // the item is a clone so this is fine
