@@ -125,7 +125,7 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
         playerObject.addProperty("title", resident.getTitle().isEmpty() ? null : resident.getTitle());
         playerObject.addProperty("surname", resident.getSurname().isEmpty() ? null : resident.getSurname());
         playerObject.addProperty("formattedName", resident.getFormattedName());
-        playerObject.addProperty("about", optedOut ? null : resident.getAbout().isEmpty() ? null : resident.getAbout());
+        playerObject.addProperty("about", optedOut || resident.getAbout().isEmpty() ? null : resident.getAbout());
 
         playerObject.add("town", EndpointUtils.getNameAndIdObject(resident.getTownOrNull()));
         playerObject.add("nation", EndpointUtils.getNameAndIdObject(resident.getNationOrNull()));
@@ -133,7 +133,7 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
         JsonObject timestampsObject = new JsonObject();
         timestampsObject.addProperty("registered", resident.getRegistered());
         timestampsObject.addProperty("joinedTownAt", resident.hasTown() ? resident.getJoinedTownAt() : null);
-        timestampsObject.addProperty("lastOnline", optedOut ? null : resident.getLastOnline() != 0 ? resident.getLastOnline() : null);
+        timestampsObject.addProperty("lastOnline", !optedOut && resident.getLastOnline() != 0 ? resident.getLastOnline() : null);
         playerObject.add("timestamps", timestampsObject);
 
         JsonObject statusObject = new JsonObject();
@@ -147,13 +147,16 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
         statusObject.addProperty("hasNation", resident.hasNation());
         playerObject.add("status", statusObject);
 
-        Supplier<JsonObject> stats = () -> {
-            JsonObject statsObject = new JsonObject();
+        JsonObject statsObject;
+        if (!optedOut) {
+            statsObject = new JsonObject();
             statsObject.addProperty("balance", TownyEconomyHandler.isActive() ? (resident.isOnline() ? resident.getAccount().getHoldingBalance() : resident.getAccount().getCachedBalance()) : 0);
             statsObject.addProperty("numFriends", resident.getFriends().size());
-            return statsObject;
-        };
-        playerObject.add("stats", optedOut ? EMPTY_STATS : stats.get());
+        } else {
+            statsObject = EMPTY_STATS;
+        }
+
+        playerObject.add("stats", statsObject);
 
         playerObject.add("perms", optedOut ? EMPTY_PERMISSIONS : EndpointUtils.getPermsObject(resident.getPermissions()));
 
