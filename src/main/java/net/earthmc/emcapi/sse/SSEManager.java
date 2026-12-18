@@ -76,7 +76,7 @@ public class SSEManager {
         "TownJoinedNation", "TownLeftNation",
         "TownTransactionEvent", "NationTransactionEvent",
         "ResidentJoinedTown", "ResidentLeftTown",
-        "ShopSoldItem", "ShopBoughtItem", "ShopOutOfStock", "ShopOutOfSpace", "ShopOutOfGold", "ShopCreated", "ShopDeleted",
+        "ShopSoldItem", "ShopBoughtItem", "ShopOutOfStock", "ShopOutOfSpace", "ShopOutOfGold", "ShopCreated", "ShopDeleted", "ShopUpdated", "ShopRestocked",
         "PlayerDeathEvent"
     );
 

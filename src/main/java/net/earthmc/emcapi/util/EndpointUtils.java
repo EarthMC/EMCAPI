@@ -15,11 +15,14 @@ import com.palmergames.bukkit.towny.object.economy.BankTransaction;
 import com.palmergames.bukkit.towny.object.Town;
 import io.javalin.http.Context;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import kotlin.Pair;
 import net.earthmc.emcapi.manager.KeyManager;
 import net.earthmc.lynchpin.api.towny.pacts.Pact;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -189,8 +192,14 @@ public class EndpointUtils {
         final ItemStack item = shop.getItem();
         jsonObject.addProperty("item", item.getType().name());
 
+        final Component customName = item.hasData(DataComponentTypes.CUSTOM_NAME) ? item.getData(DataComponentTypes.CUSTOM_NAME): null;
+        jsonObject.addProperty("custom_name", customName == null ? null : PlainTextComponentSerializer.plainText().serialize(customName));
+
         item.unsetData(DataComponentTypes.CUSTOM_NAME); // the item is a clone so this is fine
         jsonObject.addProperty("item_name", PlainTextComponentSerializer.plainText().serialize(item.effectiveName()));
+
+        jsonObject.add("enchantments", getEnchantmentsObject(item.hasData(DataComponentTypes.ENCHANTMENTS) ? item.getData(DataComponentTypes.ENCHANTMENTS) : null));
+        jsonObject.add("stored_enchantments", getEnchantmentsObject(item.hasData(DataComponentTypes.STORED_ENCHANTMENTS) ? item.getData(DataComponentTypes.STORED_ENCHANTMENTS) : null));
 
         jsonObject.addProperty("price", shop.getPrice());
         jsonObject.addProperty("amount", item.getAmount());
@@ -207,6 +216,19 @@ public class EndpointUtils {
         jsonObject.add("location", formatLocation(shop.getLocation()));
         Town town = TownyAPI.getInstance().getTown(shop.getLocation());
         jsonObject.add("town", getNameAndIdObject(town));
+
+        return jsonObject;
+    }
+
+    private static JsonObject getEnchantmentsObject(@Nullable ItemEnchantments enchantments) {
+        JsonObject jsonObject = new JsonObject();
+        if (enchantments == null) {
+            return jsonObject;
+        }
+
+        for (Map.Entry<Enchantment, Integer> entry : enchantments.enchantments().entrySet()) {
+            jsonObject.addProperty(entry.getKey().getKey().toString(), entry.getValue());
+        }
 
         return jsonObject;
     }
