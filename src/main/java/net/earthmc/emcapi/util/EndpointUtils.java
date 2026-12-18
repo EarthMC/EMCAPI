@@ -18,6 +18,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import kotlin.Pair;
 import net.earthmc.emcapi.manager.KeyManager;
 import net.earthmc.lynchpin.api.towny.pacts.Pact;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +30,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -190,7 +192,13 @@ public class EndpointUtils {
         jsonObject.addProperty("item", item.getType().name());
 
         item.unsetData(DataComponentTypes.CUSTOM_NAME); // the item is a clone so this is fine
-        jsonObject.addProperty("item_name", PlainTextComponentSerializer.plainText().serialize(item.effectiveName()));
+        Component itemName;
+        // use the item name if it's overridden and not null, crates use this but otherwise won't work with custom_name being unset
+        if (!item.isDataOverridden(DataComponentTypes.ITEM_NAME) || (itemName = item.getData(DataComponentTypes.ITEM_NAME)) == null) {
+            itemName = item.effectiveName();
+        }
+
+        jsonObject.addProperty("item_name", PlainTextComponentSerializer.plainText().serialize(itemName));
 
         jsonObject.addProperty("price", shop.getPrice());
         jsonObject.addProperty("amount", item.getAmount());
