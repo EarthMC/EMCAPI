@@ -36,9 +36,9 @@ import java.util.List;
 import java.util.Objects;
 
 @OpenApi(
-    path = "/v4/location",
+    path = "/v4/nearby",
     methods = HttpMethod.POST,
-    summary = "Query location data",
+    summary = "Query nearby towns and nations",
     security = @OpenApiSecurity(name = "BearerAuth"),
     requestBody = @OpenApiRequestBody(
         required = true,
