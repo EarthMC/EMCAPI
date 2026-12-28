@@ -70,6 +70,9 @@ public class PlayerManager implements Listener {
             if (tracker.isPremium()) {
                 playerObject.addProperty("premium", true);
             }
+            if (tracker.isMember()) {
+                playerObject.addProperty("member", true);
+            }
 
             playerArray.add(playerObject);
         }

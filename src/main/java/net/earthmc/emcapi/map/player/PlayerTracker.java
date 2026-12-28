@@ -13,6 +13,7 @@ public class PlayerTracker {
     private final String uuidString;
     private final String displayName;
     private final boolean premium;
+    private final boolean member;
 
     private final PlayerManager manager;
 
@@ -28,6 +29,7 @@ public class PlayerTracker {
         this.uuidString = uuid.toString().replace("-", "");
         this.displayName = player.getName();
         this.premium = player.hasPermission("group.premium");
+        this.member = player.hasPermission("group.member");
         this.spectator = player.getGameMode() == GameMode.SPECTATOR;
         update(player);
     }
@@ -79,6 +81,10 @@ public class PlayerTracker {
 
     public boolean isPremium() {
         return this.premium;
+    }
+
+    public boolean isMember() {
+        return this.isMember();
     }
 
     public LocationDataSnapshot locationDataSnapshot() {
