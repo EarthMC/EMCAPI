@@ -20,8 +20,6 @@ public class StatusEndpoint extends MapGetEndpoint {
 
     @Override
     public JsonElement getJsonElement(Context ctx, String key) {
-        ctx.header("Cache-Control", "public, max-age=60");
-
         final JsonObject object = new JsonObject();
         object.addProperty("maxPlayers", server.getMaxPlayers());
         object.addProperty("onlinePlayers", server.getOnlinePlayers().size());
