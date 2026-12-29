@@ -84,7 +84,7 @@ public class PlayerTracker {
     }
 
     public boolean isMember() {
-        return this.isMember();
+        return this.member;
     }
 
     public LocationDataSnapshot locationDataSnapshot() {
