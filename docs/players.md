@@ -65,6 +65,7 @@ Example **POST** response
     },
     "status": {
       "isOnline": true, // True if the player is currently online
+      "isAfk": false, // True after five minutes of inactivity; false when online status is hidden
       "isNPC": false, // True if the player is a Towny NPC
       "isMayor": false, // True if the player is a mayor of a town
       "isKing": false, // True if the player is the king of a nation

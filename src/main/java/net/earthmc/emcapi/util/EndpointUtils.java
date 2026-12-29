@@ -21,10 +21,12 @@ import net.earthmc.lynchpin.api.towny.pacts.Pact;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -36,10 +38,15 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class EndpointUtils {
+    private static final Duration AFK_IDLE_DURATION = Duration.ofMinutes(5);
     private static final JsonObject NULL_UUID_NAME = Make.make(new JsonObject(), object -> {
         object.add("name", null);
         object.add("uuid", null);
     });
+
+    public static boolean isAfk(Player player) {
+        return player.getIdleDuration().compareTo(AFK_IDLE_DURATION) >= 0;
+    }
 
     public static JsonObject getPermsObject(TownyPermission permissions) {
         JsonObject permsObject = new JsonObject();

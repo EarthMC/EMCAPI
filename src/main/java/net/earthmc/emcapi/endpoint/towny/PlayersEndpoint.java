@@ -137,8 +137,10 @@ public class PlayersEndpoint extends PostEndpoint<Resident> {
 
         JsonObject statusObject = new JsonObject();
         Player player = resident.getPlayer();
-        boolean isOnline = player != null && player.isOnline() && player.isVisibleByDefault();
-        statusObject.addProperty("isOnline", !optedOut && isOnline && !plugin.getOptOut().playerOptedOut(resident.getUUID(), OptOutType.ONLINE_STATUS));
+        boolean isOnline = !optedOut && player != null && player.isOnline() && player.isVisibleByDefault()
+            && !plugin.getOptOut().playerOptedOut(resident.getUUID(), OptOutType.ONLINE_STATUS);
+        statusObject.addProperty("isOnline", isOnline);
+        statusObject.addProperty("isAfk", isOnline && EndpointUtils.isAfk(player));
         statusObject.addProperty("isNPC", resident.isNPC());
         statusObject.addProperty("isMayor", resident.isMayor());
         statusObject.addProperty("isKing", resident.isKing());

@@ -69,7 +69,7 @@ public class ContentTypes {
                          NameUUID nation, PlayerTimestamps timestamps, PlayerStatus status, PlayerStats stats,
                          TownyPerms perms, PlayerRanks ranks, NameUUID[] friends) {}
     public record PlayerTimestamps(long registered, @OpenApiNullable Long joinedTownAt, @OpenApiNullable @OpenApiDescription("Only null if this resident is an NPC") Long lastOnline) {}
-    public record PlayerStatus(boolean isOnline, boolean isNPC, boolean isMayor, boolean isKing, boolean hasTown, boolean hasNation) {}
+    public record PlayerStatus(boolean isOnline, boolean isAfk, boolean isNPC, boolean isMayor, boolean isKing, boolean hasTown, boolean hasNation) {}
     public record PlayerStats(double balance, int numFriends) {}
     public record PlayerRanks(String[] townRanks, String[] nationRanks) {}
 
@@ -106,7 +106,8 @@ public class ContentTypes {
 
     public record MysteryMasterEntry(String name, UUID uuid, String change) {}
 
-    public record Online(int max, int count, List<NameUUID> players) {}
+    public record Online(int max, int count, List<OnlinePlayer> players) {}
+    public record OnlinePlayer(String name, UUID uuid, boolean isAfk) {}
 
     public record Pursuits(@OpenApiName("PLAYER") PlayerPursuitLeaderboard player,
                            @OpenApiName("TOWN") TownPursuitLeaderboard town,

@@ -33,7 +33,7 @@ import java.util.List;
                     from = ContentTypes.Online.class,
                     mimeType = ContentType.JSON,
                     example = """
-                        {"max":800,"count":720,"players":[{"name":"Czipsu35","uuid":"12a19eee-6539-4634-89bc-4398ab8de870"}]}
+                        {"max":800,"count":720,"players":[{"name":"Czipsu35","uuid":"12a19eee-6539-4634-89bc-4398ab8de870","isAfk":false}]}
                         """
                 )
             }
@@ -54,7 +54,9 @@ public class OnlineEndpoint extends GetEndpoint {
                 continue;
             }
 
-            jsonArray.add(EndpointUtils.generateNameUUIDJsonObject(player.getName(), player.getUniqueId()));
+            JsonObject playerObject = EndpointUtils.generateNameUUIDJsonObject(player.getName(), player.getUniqueId());
+            playerObject.addProperty("isAfk", EndpointUtils.isAfk(player));
+            jsonArray.add(playerObject);
         }
 
         jsonObject.addProperty("max", Bukkit.getMaxPlayers());
