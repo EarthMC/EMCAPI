@@ -98,7 +98,7 @@ public class ShopSSEListener extends AbstractSSEListener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShopPriceChange(ShopPriceEvent event) {
-        // only fire on POST when the change has actually gone through 
+        // only fire on POST when the change has actually gone through
         if (!event.isPhase(Phase.POST)) {
             return;
         }
@@ -107,21 +107,13 @@ public class ShopSSEListener extends AbstractSSEListener {
         if (shop == null) {
             return;
         }
-        UUID owner = shop.getOwner().getUniqueId();
-        if (owner == null) {
-            return;
-        }
 
         JsonObject change = new JsonObject();
         change.addProperty("old", event.old());
         change.addProperty("new", event.updated());
         JsonObject changes = new JsonObject();
         changes.add("price", change);
-
-        JsonObject message = new JsonObject();
-        message.add("shop", EndpointUtils.getShopObject(shop));
-        message.add("changes", changes);
-        sse.sendEvent("ShopUpdated", message, owner);
+        sendShopUpdate(shop, "price", changes);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -149,10 +141,19 @@ public class ShopSSEListener extends AbstractSSEListener {
         openShopStocks.remove(playerId, previous);
 
         int stock = getStock(shop);
-        if (stock <= previous.stock()) {
+        if (stock == previous.stock()) {
             return;
         }
 
+        JsonObject change = new JsonObject();
+        change.addProperty("old", previous.stock());
+        change.addProperty("new", stock);
+        JsonObject changes = new JsonObject();
+        changes.add("stock", change);
+        sendShopUpdate(shop, "stock", changes);
+    }
+
+    private void sendShopUpdate(Shop shop, String type, JsonObject changes) {
         UUID owner = shop.getOwner().getUniqueId();
         if (owner == null) {
             return;
@@ -160,9 +161,9 @@ public class ShopSSEListener extends AbstractSSEListener {
 
         JsonObject message = new JsonObject();
         message.add("shop", EndpointUtils.getShopObject(shop));
-        message.addProperty("previous_stock", previous.stock());
-        message.addProperty("stock", stock);
-        sse.sendEvent("ShopRestocked", message, owner);
+        message.addProperty("type", type);
+        message.add("changes", changes);
+        sse.sendEvent("ShopUpdated", message, owner);
     }
 
     private Shop getShop(Inventory inventory) {
