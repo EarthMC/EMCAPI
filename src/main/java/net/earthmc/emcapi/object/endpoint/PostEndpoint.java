@@ -95,7 +95,7 @@ public abstract class PostEndpoint<T> {
 
         for (Map.Entry<String, JsonElement> entry : template.entrySet()) {
             String entryKey = entry.getKey();
-            if (entry.getValue() instanceof JsonPrimitive primitive && primitive.getAsBoolean() && fullJsonObject.has(entryKey)) {
+            if (entry.getValue() instanceof JsonPrimitive primitive && primitive.isBoolean() && primitive.getAsBoolean() && fullJsonObject.has(entryKey)) {
                 filteredJson.add(entryKey, fullJsonObject.get(entryKey));
             }
         }
