@@ -6,6 +6,7 @@ import io.javalin.Javalin;
 import io.javalin.http.TooManyRequestsResponse;
 import io.javalin.openapi.plugin.OpenApiPlugin;
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin;
+import com.google.gson.JsonObject;
 import io.javalin.util.JavalinLogger;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.earthmc.emcapi.database.APIDatabase;
@@ -136,8 +137,12 @@ public final class EMCAPI extends JavaPlugin {
                     ctx.header("Retry-After", retryAfter);
                 }
 
+                final JsonObject body = new JsonObject();
+                body.addProperty("status", HttpStatus.TOO_MANY_REQUESTS_429);
+                body.addProperty("message", e.getMessage());
+
                 ctx.status(HttpStatus.TOO_MANY_REQUESTS_429);
-                ctx.result(e.getMessage()); // sending a json object may be nicer in the future
+                ctx.json(body.toString());
             });
 
             config.routes.exception(Exception.class, (e, ctx) -> {
