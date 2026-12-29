@@ -34,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public final class EMCAPI extends JavaPlugin {
@@ -137,7 +138,7 @@ public final class EMCAPI extends JavaPlugin {
                 }
 
                 ctx.status(HttpStatus.TOO_MANY_REQUESTS_429);
-                ctx.result(e.getMessage()); // sending a json object may be nicer in the future
+                ctx.json(Map.of("status", HttpStatus.TOO_MANY_REQUESTS_429, "message", e.getMessage()));
             });
 
             config.routes.exception(Exception.class, (e, ctx) -> {
