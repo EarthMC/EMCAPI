@@ -176,8 +176,9 @@ public final class EMCAPI extends JavaPlugin {
         config.setUsername(username);
         config.setPassword(password);
 
-        config.setMaximumPoolSize(Math.min(1, getConfig().getInt("database.max-pool-size", 1)));
-        config.setMinimumIdle(Math.min(0, getConfig().getInt("database.min-pool-size", 0)));
+        final int maxPoolSize = Math.max(1, getConfig().getInt("database.max-pool-size", 1));
+        config.setMaximumPoolSize(maxPoolSize);
+        config.setMinimumIdle(Math.min(maxPoolSize, Math.max(0, getConfig().getInt("database.min-pool-size", 0))));
         config.setPoolName("EMCAPI");
 
         try {
