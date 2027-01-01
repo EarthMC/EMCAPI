@@ -101,7 +101,7 @@ import java.util.concurrent.ExecutionException;
         ),
         @OpenApiResponse(
             status = "429",
-            description = "This endpoint has a cooldown of 1 hour for loading information, and 60 seconds for reading cached information"
+            description = "This endpoint has a cooldown of 5 minutes for loading uncached shop data per API key. Cached reads are not rate limited"
         ),
         @OpenApiResponse(
             status = "500",
@@ -111,10 +111,9 @@ import java.util.concurrent.ExecutionException;
 )
 public class ShopEndpoint extends PostEndpoint<ShopEndpoint.ShopData> {
     private final QuickShopIntegration integration;
-    private static final int LOAD_COOLDOWN_SECONDS = 3600;
-    private static final int CACHE_COOLDOWN_SECONDS = 60;
+    private static final int LOAD_COOLDOWN_SECONDS = 300;
     private final LoadingCache<UUID, ShopData> shopCache = CacheBuilder.newBuilder()
-        .expireAfterWrite(Duration.ofHours(1))
+        .expireAfterWrite(Duration.ofMinutes(15))
         .build(new CacheLoader<>() {
             @Override
             public @NotNull ShopData load(@NotNull UUID uuid) {
@@ -151,9 +150,6 @@ public class ShopEndpoint extends PostEndpoint<ShopEndpoint.ShopData> {
         if (!player.equals(keyOwner) && !publicData && !authorized) {
             throw HttpExceptions.FORBIDDEN;
         }
-        // Side effect: Loading shop data would still throw 429 if the cache cooldown is violated. Not much of an issue considering it's only 1 minute
-        CooldownUtil.checkAndAddCooldownOrThrow("shop_cache", keyOwner.toString(), CACHE_COOLDOWN_SECONDS);
-
         ShopData data = shopCache.getIfPresent(player);
         if (data != null) {
             return data;
