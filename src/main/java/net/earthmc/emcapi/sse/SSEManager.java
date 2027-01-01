@@ -148,7 +148,7 @@ public class SSEManager {
 
             client.onClose(() -> {
                 CLIENTS.remove(key, data);
-                CLIENTS_BY_UUID.remove(data.playerID);
+                CLIENTS_BY_UUID.remove(data.playerID, data);
 
                 for (final String event : data.events()) {
                     final Set<ClientData> dataSet = CLIENTS_BY_EVENT.get(event);
